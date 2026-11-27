@@ -4016,3 +4016,127 @@ main {
   gap: 16px;
   padding-top: 4px;
 }
+
+/* Übungsverlauf: laufendes Training, Wiederholungs-Diagramm, Ansichtswahl */
+.chart-live-link {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.chart-dot.live {
+  fill: var(--surface);
+  stroke: var(--accent);
+}
+
+.chart-tip-value.sub {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.rc-bar {
+  fill: var(--accent);
+  fill-opacity: 0.22;
+}
+
+.rc-bar.live {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.rc-max {
+  fill: #b83300;
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.rc-max.live {
+  fill: var(--surface);
+  stroke: #b83300;
+}
+
+.rc-avg {
+  stroke: var(--good);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.rc-avg.live {
+  stroke-dasharray: 3 3;
+}
+
+.fx-viewbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.fx-viewbar .chips {
+  margin: 0;
+}
+
+.fx-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+
+.fx-tile {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-tile small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.fx-tile strong {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.fx-tile .fx-delta {
+  display: block;
+  font-size: 0.76rem;
+}
+
+.fx-histtable {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-histtable th,
+.fx-histtable td {
+  padding: 6px 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+
+.fx-histtable th:first-child,
+.fx-histtable td:first-child {
+  text-align: left;
+}
+
+.fx-histtable th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.fx-histtable tr.live td {
+  color: var(--muted);
+  font-style: italic;
+}

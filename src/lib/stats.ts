@@ -243,6 +243,12 @@ export interface ExercisePoint {
   workingSets: number;
   /** Wiederholungen aller Arbeitssätze. */
   reps: number;
+  /** Höchste Wiederholungszahl eines Arbeitssatzes (ohne Zeit-Sätze). */
+  maxReps: number;
+  /** Durchschnitt der Wiederholungen je Arbeitssatz (ohne Zeit-Sätze), auf 0,1 gerundet. */
+  avgReps: number;
+  /** Höchstes eingestelltes Gewicht der Arbeitssätze (ohne Stange/Maschine). */
+  weightKg: number;
 }
 
 /** Ein Punkt je Training, in dem die Übung mit mindestens einem Arbeitssatz vorkommt; älteste zuerst. */
@@ -253,6 +259,9 @@ export function exercisePoints(workouts: HistWorkout[], exerciseId: string): Exe
     if (!ex) continue;
     const st = exerciseStats(ex);
     if (st.workingSets === 0) continue;
+    // Wiederholungs-Kennzahlen: nur Arbeitssätze, Zeit-Sätze (Plank o. ä.) zählen nicht.
+    const counted = ex.sets.filter((x) => x.type === 'working' && x.durationSeconds == null);
+    const repList = counted.map((x) => x.reps);
     points.push({
       workoutId: w.id,
       at: new Date(w.startedAt).getTime(),
@@ -263,6 +272,9 @@ export function exercisePoints(workouts: HistWorkout[], exerciseId: string): Exe
       topSet: st.topSet,
       workingSets: st.workingSets,
       reps: st.reps,
+      maxReps: repList.length ? Math.max(...repList) : 0,
+      avgReps: repList.length ? Math.round((repList.reduce((a, b) => a + b, 0) / repList.length) * 10) / 10 : 0,
+      weightKg: counted.length ? Math.max(...counted.map((x) => x.weightKg)) : 0,
     });
   }
   return points.sort((a, b) => a.at - b.at);
@@ -282,6 +294,23 @@ export function recentOneRmSeries(
   fallback = 6,
 ): ExercisePoint[] {
   const all = exercisePoints(workouts, exerciseId).filter((p) => p.best1RM !== null);
+  const inWindow = all.filter((p) => p.at >= now - weeks * 7 * DAY_MS);
+  return inWindow.length >= 2 ? inWindow : all.slice(-fallback);
+}
+
+/**
+ * Wiederholungen je Training (gesamt, höchste, Durchschnitt) im gleichen Zeitfenster wie
+ * `recentOneRmSeries`, aber auch für Trainings ohne schätzbares 1RM (z. B. über 12 Wdh.).
+ * Aufwärmsätze und Zeit-Sätze zählen nicht. Älteste zuerst.
+ */
+export function recentRepsSeries(
+  workouts: HistWorkout[],
+  exerciseId: string,
+  now: number,
+  weeks = 8,
+  fallback = 6,
+): ExercisePoint[] {
+  const all = exercisePoints(workouts, exerciseId).filter((p) => p.reps > 0);
   const inWindow = all.filter((p) => p.at >= now - weeks * 7 * DAY_MS);
   return inWindow.length >= 2 ? inWindow : all.slice(-fallback);
 }

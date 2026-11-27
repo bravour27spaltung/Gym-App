@@ -5,6 +5,7 @@ import {
   exercisePoints,
   exerciseSessions,
   recentOneRmSeries,
+  recentRepsSeries,
   exerciseStats,
   findRecords,
   lastDays,
@@ -445,5 +446,52 @@ describe('recentOneRmSeries (1RM-Verlauf der letzten Wochen)', () => {
   it('fällt bei weniger als zwei Werten im Fenster auf die letzten Werte zurück', () => {
     const r = recentOneRmSeries(list, 'bench', at(23), 1, 2);
     expect(r.map((x) => x.workoutId)).toEqual(['b', 'c']);
+  });
+});
+
+describe('Wiederholungs-Kennzahlen und recentRepsSeries', () => {
+  const at = (day: number) => new Date(2026, 8, day, 12).getTime();
+  const mk = (id: string, day: number, sets: HistWorkout['exercises'][number]['sets']): HistWorkout => ({
+    id,
+    name: 'Push',
+    startedAt: d(day),
+    finishedAt: end(day),
+    exercises: [{ exerciseId: 'bench', equipmentKg: null, sets }],
+  });
+
+  it('berechnet gesamt, höchste und Ø nur aus Arbeitssätzen', () => {
+    const w = mk('a', 1, [
+      { type: 'warmup', weightKg: 20, reps: 15 },
+      { type: 'working', weightKg: 80, reps: 8 },
+      { type: 'working', weightKg: 80, reps: 6 },
+      { type: 'working', weightKg: 82.5, reps: 5 },
+    ]);
+    const [p] = exercisePoints([w], 'bench');
+    expect(p.reps).toBe(19);
+    expect(p.maxReps).toBe(8);
+    expect(p.avgReps).toBe(6.3);
+    expect(p.weightKg).toBe(82.5);
+  });
+
+  it('lässt Zeit-Sätze aus den Wiederholungs-Kennzahlen heraus', () => {
+    const w = mk('a', 1, [
+      { type: 'working', weightKg: 0, reps: 0, durationSeconds: 60 },
+      { type: 'working', weightKg: 10, reps: 10 },
+    ]);
+    const [p] = exercisePoints([w], 'bench');
+    expect(p.maxReps).toBe(10);
+    expect(p.avgReps).toBe(10);
+  });
+
+  it('nimmt auch Trainings ohne schätzbares 1RM auf (über 12 Wdh.)', () => {
+    const list = [mk('a', 1, [{ type: 'working', weightKg: 50, reps: 10 }]), mk('b', 15, [{ type: 'working', weightKg: 40, reps: 20 }])];
+    const r = recentRepsSeries(list, 'bench', at(20), 8);
+    expect(r.map((x) => x.workoutId)).toEqual(['a', 'b']);
+    expect(recentOneRmSeries(list, 'bench', at(20), 8).map((x) => x.workoutId)).toEqual(['a']);
+  });
+
+  it('ignoriert Trainings ohne Wiederholungen (nur Zeit-Sätze)', () => {
+    const list = [mk('a', 1, [{ type: 'working', weightKg: 0, reps: 0, durationSeconds: 45 }])];
+    expect(recentRepsSeries(list, 'bench', at(5))).toEqual([]);
   });
 });
