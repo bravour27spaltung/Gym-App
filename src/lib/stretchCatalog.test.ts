@@ -258,3 +258,72 @@ describe('Kurz-Dehnung und Abend-Dehnung', () => {
     }
   });
 });
+
+describe('Morgenprogramm', () => {
+  const plan = STRETCH_PLAN_CATALOG.find((p) => p.name === 'Morgenprogramm')!;
+  const exOf = (it: { stretchId: string }) => STRETCH_CATALOG.find((s) => s.id === it.stretchId)!;
+
+  it('gibt es genau einmal und beginnt mit Cat-Cow, endet mit der Kindshaltung', () => {
+    expect(STRETCH_PLAN_CATALOG.filter((p) => p.name === 'Morgenprogramm')).toHaveLength(1);
+    expect(exOf(plan.items[0]).name).toMatch(/Cat-Cow/);
+    expect(exOf(plan.items[plan.items.length - 1]).name).toMatch(/Kindshaltung/);
+  });
+
+  it('hat acht Übungen in der gewünschten Reihenfolge, ohne Wiederholung', () => {
+    expect(plan.items.map((it) => exOf(it).name)).toEqual([
+      'Cat-Cow (Katze-Kuh) im Vierfüßlerstand',
+      'Hüftbeugerdehnung im Ausfallschritt',
+      'Beinbeugerdehnung im Stehen',
+      'Wadendehnung an der Wand (Knie gestreckt)',
+      'Brustdehnung im Türrahmen',
+      'Open Book (Seitlage)',
+      'Trapezdehnung',
+      'Kindshaltung mit gestreckten Armen',
+    ]);
+    const ids = plan.items.map((it) => it.stretchId);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('dehnt Hüftbeuger, hintere Oberschenkel, Waden und Brust je 2 × 30 s pro Seite', () => {
+    for (const name of [
+      'Hüftbeugerdehnung im Ausfallschritt',
+      'Beinbeugerdehnung im Stehen',
+      'Wadendehnung an der Wand (Knie gestreckt)',
+      'Brustdehnung im Türrahmen',
+    ]) {
+      const it = plan.items.find((x) => exOf(x).name === name)!;
+      expect(it.side, name).toBe('beidseitig');
+      expect(it.holdSeconds, name).toBe(30);
+      expect(it.sets, name).toBe(2);
+    }
+  });
+
+  it('läuft bei Cat-Cow und Open Book ohne Timer (Wiederholungen)', () => {
+    const catCow = exOf(plan.items[0]);
+    const openBook = STRETCH_CATALOG.find((s) => s.name === 'Open Book (Seitlage)')!;
+    expect(catCow.reps).toBe(10);
+    expect(openBook.reps).toBe(8);
+    expect(openBook.side).toBe('beidseitig');
+    expect(openBook.muscles).toEqual(['middle back']);
+    for (const it of plan.items.filter((x) => exOf(x).reps != null)) {
+      expect(it.holdSeconds).toBeUndefined();
+    }
+  });
+
+  it('hält 30 s je Seite beim Nacken/Trapez und 45 s in der Kindshaltung (30–60 s, unter 60 s)', () => {
+    const trap = plan.items.find((x) => exOf(x).name === 'Trapezdehnung')!;
+    expect(trap.holdSeconds).toBe(30);
+    expect(trap.side).toBe('beidseitig');
+    const child = plan.items.find((x) => exOf(x).name.startsWith('Kindshaltung'))!;
+    expect(child.holdSeconds).toBe(45);
+    expect(child.sets ?? 1).toBe(1);
+  });
+
+  it('bleibt bei ca. 10 min Haltezeit und unter 4 min je Muskelgruppe', () => {
+    const { totalSeconds, perMuscleSeconds } = catalogPlanDose(plan);
+    expect(totalSeconds).toBe(585);
+    for (const [m, sec] of Object.entries(perMuscleSeconds)) {
+      expect(sec, m).toBeLessThanOrEqual(240);
+    }
+  });
+});

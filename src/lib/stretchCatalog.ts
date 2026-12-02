@@ -415,6 +415,17 @@ export const STRETCH_CATALOG: CatalogStretch[] = [
       'Der Zug liegt in der Fußsohle (Plantarfaszie); mit dem Daumen die gespannte Sohle ertasten.',
     ],
   },
+
+  // Für das Morgenprogramm: Wiederholungs-Übung ohne Timer, je Seite ein eigener Durchgang.
+  {
+    id: id(41),
+    name: 'Open Book (Seitlage)', muscles: ['middle back'], reps: 8, side: 'beidseitig',
+    instructions: [
+      'In Seitlage mit angewinkelten Knien und Hüften (etwa 90°), die Arme gestreckt vor der Brust zusammen.',
+      'Den oberen Arm in einem großen Bogen nach hinten öffnen und den Oberkörper mitdrehen; der Blick folgt der Hand. Die Knie bleiben aufeinander.',
+      'Langsam zurückführen. Die Drehung kommt aus der Brustwirbelsäule, nicht aus der Hüfte.',
+    ],
+  },
 ];
 
 function item(n: number): CatalogPlanItem {
@@ -514,6 +525,18 @@ export const STRETCH_PLAN_CATALOG: CatalogPlan[] = [
       dose(1, 30, 1), dose(3, 30, 1), item(26), dose(37, 45, 1),
       dose(21, 45, 1), dose(16, 30, 1), dose(18, 30, 1),
       dose(38, 30, 1), dose(12, 45, 1),
+    ],
+  },
+  {
+    // Morgenroutine zum Wachwerden, von der Mitte nach außen: Cat-Cow und Open Book laufen ohne
+    // Timer (Wiederholungen, langsam), alles andere 2 x 30 s je Seite. Das sind ca. 10 min
+    // Haltezeit, mit Wiederholungen und Wechseln ca. 14 min. Child's Pose zum Schluss mit 45 s
+    // (Mitte der Spanne 30-60 s, unter 60 s wie in den anderen Vorlagen).
+    id: planId(10),
+    name: 'Morgenprogramm',
+    items: [
+      item(26), dose(15, 30, 2), dose(17, 30, 2), dose(19, 30, 2), dose(6, 30, 2),
+      item(41), dose(3, 30, 1), dose(37, 45, 1),
     ],
   },
 ];
